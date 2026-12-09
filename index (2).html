@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Рефлексия.xlsx</title>
+<style>
+:root{--xl:#217346;--xl2:#185c37;--xl3:#0e4429;--grid:#dadada;--hd:#f3f3f3;--hl:#cfeadb;--sel:#107c41;--tx:#1d1d1d;color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Segoe UI Variable","Segoe UI",Aptos,Calibri,Carlito,system-ui,Arial,sans-serif;color:var(--tx);background:#e6e8e7;display:flex;flex-direction:column}
+
+/* верхняя панель */
+.title{background:var(--xl2);color:#fff;padding:calc(8px + env(safe-area-inset-top,0px)) 14px 8px;font-size:14px;display:flex;gap:12px;align-items:center}
+.logo{width:24px;height:24px;border-radius:4px;background:#fff;color:var(--xl);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:inset -5px 0 0 #c6e5d3}
+.title .fn{font-weight:600}
+.title .sv{margin-left:auto;opacity:.85;font-size:12px;display:flex;align-items:center;gap:6px}
+.title .sv i{width:8px;height:8px;border-radius:50%;background:#7ee2a0}
+.fx{display:flex;align-items:stretch;background:#fff;border-bottom:1px solid var(--grid);font-size:14px;min-height:34px}
+.fx .ref{width:66px;border-right:1px solid var(--grid);display:flex;align-items:center;justify-content:center;font-weight:600;background:#fafafa}
+.fx .f{width:38px;border-right:1px solid var(--grid);display:flex;align-items:center;justify-content:center;color:#7a7a7a;font:italic 15px Georgia,serif}
+.fx .v{flex:1;padding:6px 12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#333}
+
+.scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch}
+.sheet{max-width:780px;margin:0 auto;background:#fff;border-left:1px solid var(--grid);border-right:1px solid var(--grid);min-height:100%;box-shadow:0 0 24px rgba(0,0,0,.08)}
+.r{display:grid;grid-template-columns:34px repeat(10,minmax(0,1fr))}
+.r > div{border-right:1px solid var(--grid);border-bottom:1px solid var(--grid);min-height:36px;display:flex;align-items:center;justify-content:center;font-size:15px}
+.rn{background:var(--hd);color:#666;font-size:12px!important;transition:background .2s}
+.hdr{position:sticky;top:0;z-index:4}
+.hdr > div{background:var(--hd);color:#666;min-height:26px!important;font-size:12px!important;border-bottom:1px solid #b9b9b9!important;transition:background .2s}
+.hl{background:var(--hl)!important;color:var(--xl3)!important;font-weight:700}
+.rn.hl{border-right:3px solid var(--sel)!important}
+.hdr .hl{border-bottom:3px solid var(--sel)!important}
+
+/* объединённые ячейки */
+.hero{grid-column:2 / span 10;min-height:108px!important;justify-content:flex-start!important;align-items:flex-start!important;flex-direction:column;gap:4px;padding:18px 18px;
+  background:linear-gradient(120deg,var(--xl3),var(--xl) 70%,#2e9a5d);color:#fff}
+.hero h1{margin:0;font-size:clamp(26px,7vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:0;font-size:15px;opacity:.9}
+.lab{grid-column:2 / span 10;justify-content:space-between!important;padding:6px 12px;font-weight:600;background:#eaf5ee;color:var(--xl3);line-height:1.25;min-height:40px!important}
+.lab em{font-style:normal;font-weight:700;font-size:14px;color:var(--xl2);white-space:nowrap;margin-left:10px}
+.lab2{grid-column:2 / span 3;justify-content:flex-start!important;padding:6px 12px;font-weight:600;background:#eaf5ee;color:var(--xl3)}
+.inp{grid-column:5 / span 6;padding:0!important}
+.wide{grid-column:2 / span 10;padding:0!important;align-items:stretch!important}
+.inp input,.wide textarea{width:100%;height:100%;border:0;outline:none;font:inherit;padding:8px 12px;background:transparent;color:inherit}
+.wide textarea{min-height:84px;resize:vertical;display:block}
+.inp:focus-within,.wide:focus-within{outline:2px solid var(--sel);outline-offset:-2px;z-index:2}
+::placeholder{color:#a0a8a3}
+
+/* ячейки для закраски */
+.c{position:relative;cursor:pointer;min-height:50px!important;color:#a9afab;font-size:14px!important;user-select:none;-webkit-tap-highlight-color:transparent;
+  transition:background-color .28s ease,color .2s}
+.c:hover{background-color:#e3f1e8}
+.c.on{color:#1d1d1d;font-weight:700}
+.c.act{outline:3px solid var(--sel);outline-offset:-3px;z-index:3}
+.c.act::after{content:"";position:absolute;right:-5px;bottom:-5px;width:9px;height:9px;background:var(--sel);border:1.5px solid #fff}
+.c:focus-visible{outline:3px solid #0b57d0;outline-offset:-3px;z-index:3}
+@keyframes hint{0%,100%{background-color:transparent}50%{background-color:#cdeadb}}
+.c.hint{animation:hint .7s ease 1;animation-delay:calc(var(--k) * 70ms + 500ms)}
+
+.legend{padding:12px 14px;font-size:13px;color:#666;display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.legend .bar{width:140px;height:12px;border-radius:2px;background:linear-gradient(90deg,hsl(0 75% 60%),hsl(60 75% 60%),hsl(125 75% 60%));border:1px solid #bbb}
+#msg{padding:0 14px 14px;color:#c00000;font-weight:600;min-height:20px}
+
+/* диаграмма */
+.chart{grid-column:2 / span 10;padding:14px!important;display:flex!important;gap:16px;align-items:stretch!important;justify-content:flex-start!important;flex-wrap:wrap;background:#fff}
+.ch-t{width:100%;font-weight:600;color:var(--xl3);font-size:14px}
+.plot{flex:1 1 220px;height:170px;margin-bottom:28px;border-left:1px solid #888;border-bottom:1px solid #888;display:flex;align-items:flex-end;justify-content:space-around;gap:10px;padding:0 10px;
+  background:repeating-linear-gradient(to top,transparent 0,transparent calc(10% - 1px),#e6e6e6 calc(10% - 1px),#e6e6e6 10%)}
+.bw{flex:1;max-width:76px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.bv{width:100%;height:0;background:#cfcfcf;border-radius:3px 3px 0 0;transition:height .55s cubic-bezier(.2,.9,.3,1),background-color .3s;position:relative}
+.bv b{position:absolute;top:-21px;left:0;right:0;text-align:center;font-size:13px}
+.bl{position:absolute;bottom:-24px;left:-8px;right:-8px;text-align:center;font-size:11px;color:#555;white-space:nowrap}
+.mood{flex:0 0 132px;margin-bottom:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--grid);border-radius:10px;background:#f4faf6;padding:10px;text-align:center}
+.mood .face{font-size:58px;line-height:1;transition:transform .3s}
+.mood .face.bump{transform:scale(1.22) rotate(-6deg)}
+.mood small{color:#444;margin-top:8px;font-size:13px;font-weight:600}
+.strip{display:flex;gap:3px;margin-top:12px}
+.strip i{width:20px;height:9px;border-radius:2px;opacity:.9}
+
+/* нижняя строка */
+.status{background:#f3f3f3;border-top:1px solid #bdbdbd;display:flex;align-items:center;gap:12px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));font-size:14px}
+.tab{background:#fff;border-bottom:3px solid var(--xl);color:var(--xl2);font-weight:700;padding:7px 16px;box-shadow:0 -1px 0 #ccc}
+.stat{flex:1;display:flex;align-items:center;justify-content:flex-end;gap:10px;color:#444;white-space:nowrap}
+.mini{width:70px;height:6px;background:#d6d6d6;border-radius:6px;overflow:hidden}
+.mini i{display:block;height:100%;width:0;background:var(--xl);transition:width .3s}
+#send{font:inherit;font-weight:700;background:var(--xl);color:#fff;border:0;border-radius:6px;padding:10px 22px;cursor:pointer;font-size:16px;box-shadow:0 2px 0 var(--xl3)}
+#send:hover{background:var(--xl2)}
+#send:active{transform:translateY(2px);box-shadow:none}
+#send:disabled{opacity:.6}
+#send:focus-visible{outline:3px solid #0b57d0;outline-offset:2px}
+
+/* финал */
+#done{display:none;padding:50px 16px;max-width:520px;margin:0 auto}
+#done .box{background:#fff;border:1px solid #9a9a9a;border-radius:8px;box-shadow:0 12px 30px rgba(0,0,0,.18);overflow:hidden;animation:pop .45s cubic-bezier(.2,1.3,.4,1)}
+#done .bar{background:var(--xl);color:#fff;padding:8px 14px;font-weight:600}
+#done .body{padding:26px 20px;font-size:20px;font-weight:600}
+#done .body span{display:block;font-weight:400;font-size:15px;color:#555;margin-top:8px}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.cf{position:fixed;top:-20px;width:14px;height:14px;z-index:20;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(260deg);opacity:.9}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="title"><div class="logo">X</div><span class="fn">Рефлексия.xlsx</span><span class="sv"><i></i>Автосақтау</span></div>
+<div class="fx"><div class="ref" id="ref">A1</div><div class="f">fx</div><div class="v" id="fv">Ұяшықты бастырып бояңыз</div></div>
+
+<div class="scroll">
+  <div class="sheet" id="sheet"></div>
+  <div id="done"><div class="box"><div class="bar">Рефлексия.xlsx</div><div class="body">Жіберілді. Рахмет!<span>Жауабың мұғалімнің кестесіне түсті. Бетті жаба аласың.</span></div></div></div>
+</div>
+
+<div class="status" id="statusbar">
+  <div class="tab">Рефлексия</div>
+  <div class="stat"><span id="stat">Орташа: —</span><div class="mini"><i id="mini"></i></div><span id="cnt">0/8</span></div>
+  <button id="send">Жіберу</button>
+</div>
+
+<script>
+// Apps Script Web App URL-ін осында қойыңыз:
+const SCRIPT_URL = "ОСЫНДА_URL_ҚОЙЫҢЫЗ";
+
+const items = ["Тақырыпты түсіндім","Тапсырманы өзім орындадым","Сабаққа белсенді қатыстым"];
+const L = "ABCDEFGHIJ";
+const sheet = document.getElementById("sheet");
+const vals = [0,0,0];
+let row = 0;
+const mk = h => { const d = document.createElement("div"); d.innerHTML = h; return d.firstElementChild; };
+const color = k => `hsl(${Math.round((k-1)/9*125)} 75% 62%)`;
+const word = n => n<=3 ? "қиын болды" : n<=6 ? "орташа" : n<=8 ? "жақсы" : "тамаша";
+const faceOf = n => ["😞","😕","😐","🙂","🤩"][Math.min(4,Math.ceil(n/2)-1)];
+const shortNames = ["Түсіндім","Орындадым","Қатыстым"];
+function renderChart(){
+  const bars = document.querySelectorAll(".bv");
+  vals.forEach((v,i)=>{ bars[i].style.height = v*10 + "%"; bars[i].style.backgroundColor = v ? color(v) : "#cfcfcf"; bars[i].firstChild.textContent = v || ""; });
+  const f = vals.filter(Boolean), avg = f.length ? f.reduce((a,b)=>a+b,0)/f.length : 0;
+  const face = document.getElementById("face");
+  face.textContent = avg ? faceOf(avg) : "🙂";
+  face.classList.add("bump"); setTimeout(()=>face.classList.remove("bump"),250);
+  document.getElementById("moodtxt").textContent = avg ? "Орташа " + avg.toFixed(1) + " — " + word(Math.round(avg)) : "Бағала — көңіл-күйің осында көрінеді";
+}
+function add(html){ row++; const el = mk(`<div class="r">${html.replace("{n}", `<div class="rn">${row}</div>`)}</div>`); sheet.appendChild(el); return el; }
+
+sheet.appendChild(mk(`<div class="r hdr"><div class="rn"></div>${L.split("").map((x,k)=>`<div data-col="${k+1}">${x}</div>`).join("")}</div>`));
+
+add(`{n}<div class="hero"><h1>Бүгінгі сабақ қалай өтті?</h1><p>Ұяшықты бас — сол жерге дейін боялады.</p><div class="strip">${Array.from({length:10},(_,k)=>`<i style="background:${color(k+1)}"></i>`).join("")}</div></div>`);
+add(`{n}<div class="lab2">Аты-жөні</div><div class="inp"><input id="name" placeholder="осында жаз" autocomplete="name"></div>`);
+add(`{n}<div class="lab2">Сыныбы</div><div class="inp"><input id="cls" placeholder="мысалы: 8 «А»"></div>`);
+
+items.forEach((t,i)=>{
+  add(`{n}<div class="lab"><span>${t}</span><em id="s${i}"></em></div>`);
+  add(`{n}${Array.from({length:10},(_,k)=>`<div class="c${i===0?" hint":""}" style="--k:${k}" tabindex="0" role="button" data-i="${i}" data-k="${k+1}" aria-label="${t}: ${k+1}">${k+1}</div>`).join("")}`);
+});
+add(`{n}<div class="chart"><div class="ch-t">📊 Диаграмма 1 — сенің бағаларың</div>
+  <div class="plot">${items.map((_,i)=>`<div class="bw"><div class="bv"><b></b></div><span class="bl">${shortNames[i]}</span></div>`).join("")}</div>
+  <div class="mood"><div class="face" id="face">🙂</div><small id="moodtxt">Бағала — көңіл-күйің осында көрінеді</small></div></div>`);
+[["hard","Не қиын болды?"],["learned","Бүгін не үйрендім?"],["question","Мұғалімге сұрағым / ойым"]].forEach(([id,t])=>{
+  add(`{n}<div class="lab"><span>${t}</span></div>`);
+  add(`{n}<div class="wide"><textarea id="${id}" placeholder="осында жаз"></textarea></div>`);
+});
+sheet.appendChild(mk(`<div class="legend"><span>Түс шкаласы:</span><span>1</span><div class="bar"></div><span>10</span></div>`));
+const msg = mk(`<div id="msg" role="alert"></div>`); sheet.appendChild(msg);
+
+function setFx(ref,txt){ document.getElementById("ref").textContent = ref; document.getElementById("fv").textContent = txt; }
+function highlight(rowEl,k){
+  sheet.querySelectorAll(".hl").forEach(e=>e.classList.remove("hl"));
+  if (!rowEl) return;
+  rowEl.firstChild.classList.add("hl");
+  const h = sheet.querySelector(`.hdr [data-col="${k}"]`); if (h) h.classList.add("hl");
+}
+function paint(i,n){
+  vals[i] = n;
+  sheet.querySelectorAll(`.c[data-i="${i}"]`).forEach(c=>{
+    const k = +c.dataset.k, on = k<=n;
+    c.classList.remove("hint");
+    c.style.transitionDelay = on ? (k*28)+"ms" : "0ms";
+    c.style.backgroundColor = on ? color(k) : "";
+    c.classList.toggle("on", on);
+    c.classList.toggle("act", k===n);
+  });
+  const em = document.getElementById("s"+i); em.textContent = faceOf(n) + " " + n + " — " + word(n);
+  renderChart();
+  progress();
+}
+sheet.addEventListener("click", e=>{
+  const c = e.target.closest(".c"); if (!c) return;
+  const i = +c.dataset.i, k = +c.dataset.k, r = c.closest(".r");
+  paint(i,k); highlight(r,k);
+  setFx(L[k-1] + r.firstChild.textContent, items[i] + " = " + k);
+});
+sheet.addEventListener("keydown", e=>{
+  const c = e.target.closest(".c"); if (c && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); c.click(); }
+});
+sheet.addEventListener("focusin", e=>{
+  const t = e.target, r = t.closest(".r");
+  if (t.tagName==="INPUT"||t.tagName==="TEXTAREA"){
+    const col = t.id==="name"||t.id==="cls" ? 5 : 1;
+    highlight(r,col); setFx(L[col-1]+r.firstChild.textContent, t.id==="name"?"Аты-жөні":t.id==="cls"?"Сыныбы":"Жауабыңды жаз");
+  }
+});
+
+const g = id => document.getElementById(id).value.trim();
+function progress(){
+  let n = 0;
+  ["name","cls","hard","learned","question"].forEach(id=>{ if (g(id)) n++; });
+  vals.forEach(v=>{ if (v) n++; });
+  const f = vals.filter(Boolean);
+  document.getElementById("stat").textContent = "Орташа: " + (f.length ? (f.reduce((a,b)=>a+b,0)/f.length).toFixed(1) : "—");
+  document.getElementById("cnt").textContent = n + "/8";
+  document.getElementById("mini").style.width = (n/8*100) + "%";
+}
+document.addEventListener("input", progress);
+
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+  for (let i=0;i<46;i++){
+    const d = document.createElement("div"); d.className = "cf";
+    d.style.left = Math.random()*100 + "vw";
+    d.style.background = color(1 + Math.floor(Math.random()*10));
+    d.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    d.style.animationDelay = (Math.random()*.5) + "s";
+    document.body.appendChild(d); setTimeout(()=>d.remove(), 4200);
+  }
+}
+
+document.getElementById("send").onclick = async function(){
+  if (!g("name") || vals.includes(0)) { msg.textContent = "Атыңды жазып, үш жолдағы ұяшықтарды бояп бағала."; return; }
+  msg.textContent = ""; this.disabled = true;
+  const data = { name:g("name"), cls:g("cls"), ratings:vals.slice(), hard:g("hard"), learned:g("learned"), question:g("question") };
+  try {
+    await fetch(SCRIPT_URL, { method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(data) });
+    sheet.style.display = "none"; document.getElementById("statusbar").style.display = "none";
+    document.getElementById("done").style.display = "block";
+    setFx("A1","Жіберілді"); confetti();
+  } catch(e){ msg.textContent = "Жіберілмеді. Интернетті тексеріп, қайта бас."; this.disabled = false; }
+};
+</script>
+</body>
+</html>
